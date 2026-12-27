@@ -73,7 +73,8 @@ def parse(status: int | None, body: str) -> SoapResponse:
 
 def classify(resp: SoapResponse) -> Outcome:
     # A successful command returns <result> (HTTP 200); a failed one returns a Fault (HTTP 500).
-    if resp.status == 401 or "401" in resp.text:
+    # Only a Fault can be a login failure: the success text repeats the account name, which may contain "401".
+    if resp.status in (401, 403) or (resp.is_fault and "401" in resp.text):
         return Outcome.AUTH_FAIL
     lowered = resp.text.lower()
     if any(s.lower() in lowered for s in KNOWN_RESPONSES["taken"]):
