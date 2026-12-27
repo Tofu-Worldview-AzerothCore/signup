@@ -18,8 +18,7 @@ ENVELOPE = (
     '</SOAP-ENV:Envelope>'
 )
 
-# Substrings of the console text, to be filled from live captures. Keep every response string here.
-# Captured from the live server on 2026-11-15: a duplicate name returns HTTP 500 with the Fault text "Account with this name already exist!".
+# Substrings of the console reply that identify an outcome. A duplicate name returns HTTP 500 with the Fault text "Account with this name already exist!".
 KNOWN_RESPONSES = {
     "taken": ["already exist"],
 }
@@ -73,7 +72,7 @@ def parse(status: int | None, body: str) -> SoapResponse:
 
 
 def classify(resp: SoapResponse) -> Outcome:
-    # Verified 2026-11-15: a successful command returns <result> (HTTP 200), a failed one returns a Fault (HTTP 500).
+    # A successful command returns <result> (HTTP 200); a failed one returns a Fault (HTTP 500).
     if resp.status == 401 or "401" in resp.text:
         return Outcome.AUTH_FAIL
     lowered = resp.text.lower()
