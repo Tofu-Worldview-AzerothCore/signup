@@ -56,7 +56,7 @@ with st.form("signup"):
 
 if submitted:
     name = validate_account(name_in)
-    if name is None or not validate_password(pass_in):
+    if name is None or not validate_password(pass_in, name):
         log.info("invalid input")
         st.error(f"Invalid input. Account name: {ACCOUNT_RULE} Password: {PASSWORD_RULE}")
         st.stop()

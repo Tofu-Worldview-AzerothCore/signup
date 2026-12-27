@@ -57,7 +57,7 @@ class PageTest(unittest.TestCase):
         self.assertIn("not reachable", page.error[0].value)
 
     def test_bad_input_never_reaches_the_server(self):
-        for name, password in (("bob smith", "longenough"), ("bob", "has space1"), ("bob", ""), ("", "longenough")):
+        for name, password in (("bob smith", "longenough"), ("bob", "has space1"), ("bob", ""), ("", "longenough"), ("bob", "short77"), ("bob", "x" * 17), ("frostmage", "FrostMage")):
             sent = self.submit(self.open(KEY), name, password, return_value=CREATED)
             sent.assert_not_called()
 
