@@ -7,8 +7,9 @@ ACCOUNT_RE = re.compile(r"[A-Za-z0-9]{1,17}")
 # No spaces (the console splits arguments on them), no % or braces (format strings), and no XML specials.
 PASSWORD_RE = re.compile(r"[A-Za-z0-9!@#$*_.-]{8,16}")
 
+# Shown on the page as Markdown, so $, *, and _ are escaped.
 ACCOUNT_RULE = "1 to 17 letters or digits."
-PASSWORD_RULE = "8 to 16 characters: letters, digits, or ! @ # $ * _ . - (upper and lower case count as the same), and not your account name."
+PASSWORD_RULE = "8 to 16 letters, digits, or these symbols: ! @ # \\$ \\* \\_ . -  \nCapitals don't matter. It can't match your account name."
 
 
 def validate_account(name: str) -> str | None:

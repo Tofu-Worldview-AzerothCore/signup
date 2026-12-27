@@ -9,6 +9,7 @@ import streamlit as st
 
 from tofu_signup.config import load_config
 from tofu_signup.soap import Outcome, classify, execute
+from tofu_signup.style import STYLE
 from tofu_signup.validation import ACCOUNT_RULE, PASSWORD_RULE, validate_account, validate_password
 
 
@@ -32,54 +33,63 @@ cfg = get_config()
 log = get_logger()
 
 st.set_page_config(page_title="Tofu Worldview signup", page_icon="🍥")
-st.image(str(Path(__file__).parent / "assets" / "tofu.png"), width=120)
-st.title("Tofu Worldview account signup")
+st.html(STYLE)
+st.image(str(Path(__file__).parent / "assets" / "tofu-banner.png"), width="stretch")
 
-if cfg.debug:
-    st.warning("Debug mode is on: raw SOAP responses are shown. Turn it off before sharing the page.")
-
-# Gate: the page opens only through the link that carries the signup key.
-key = st.query_params.get("k", "")
-if not hmac.compare_digest(key.encode(), cfg.signup_key.encode()):
-    if key:
-        log.info("opened with a wrong key")
-    st.info("Open this page from the link Chris sent you.")
-    st.stop()
-
-# Signup form.
-with st.form("signup"):
-    name_in = st.text_input("Account name", help=ACCOUNT_RULE)
-    pass_in = st.text_input("Password", type="password", help=PASSWORD_RULE)
-    submitted = st.form_submit_button("Create account")
-
-if submitted:
-    name = validate_account(name_in)
-    if name is None or not validate_password(pass_in, name):
-        log.info("invalid input")
-        st.error(f"Invalid input. Account name: {ACCOUNT_RULE} Password: {PASSWORD_RULE}")
-        st.stop()
-
-    try:
-        resp = execute(cfg.soap_url, cfg.soap_user, cfg.soap_pass, f"account create {name} {pass_in}")
-    except requests.RequestException as e:
-        log.warning("soap unreachable name=%s err=%s", name, type(e).__name__)
-        st.error("The game server is not reachable right now. Ask Chris.")
-        st.stop()
-
-    outcome = classify(resp)
-    log.info("name=%s outcome=%s status=%s text=%r", name, outcome.value, resp.status, resp.text)
-
-    if outcome is Outcome.CREATED:
-        st.success(f"Account {name} created. Start the game with the Tofu WoW launcher and log in.")
-        if cfg.realmlist:
-            st.write("The launcher sets the server address for you. If you ever need it, Data/enUS/realmlist.wtf holds this one line:")
-            st.code(f"set realmlist {cfg.realmlist}", language=None)
-    elif outcome is Outcome.TAKEN:
-        st.error("That account name is already taken.")
-    elif outcome is Outcome.AUTH_FAIL:
-        st.error("The signup service is misconfigured. Ask Chris.")
-    else:
-        st.error("Something went wrong. Ask Chris.")
+with st.container(key="panel"):
+    title = st.empty()
+    title.title("Create your account", anchor=False)
 
     if cfg.debug:
-        st.code(f"HTTP {resp.status} fault={resp.is_fault}\n{resp.text}\n\n{resp.raw}", language=None)
+        st.warning("Debug mode is on: raw SOAP responses are shown. Turn it off before sharing the page.")
+
+    # Gate: the page opens only through the link that carries the signup key.
+    key = st.query_params.get("k", "")
+    if not hmac.compare_digest(key.encode(), cfg.signup_key.encode()):
+        if key:
+            log.info("opened with a wrong key")
+        st.info("Open this page from the link Chris sent you.")
+        st.stop()
+
+    # Signup form. The slot lets the confirmation take its place.
+    slot = st.empty()
+    with slot.form("signup"):
+        name_in = st.text_input("Account name")
+        st.caption(ACCOUNT_RULE)
+        pass_in = st.text_input("Password", type="password")
+        st.caption(PASSWORD_RULE)
+        submitted = st.form_submit_button("Create account", width="stretch")
+
+    if submitted:
+        name = validate_account(name_in)
+        if name is None or not validate_password(pass_in, name):
+            log.info("invalid input")
+            st.error(f"Invalid input. Account name: {ACCOUNT_RULE} Password: {PASSWORD_RULE}")
+            st.stop()
+
+        try:
+            resp = execute(cfg.soap_url, cfg.soap_user, cfg.soap_pass, f"account create {name} {pass_in}")
+        except requests.RequestException as e:
+            log.warning("soap unreachable name=%s err=%s", name, type(e).__name__)
+            st.error("The game server is not reachable right now. Ask Chris.")
+            st.stop()
+
+        outcome = classify(resp)
+        log.info("name=%s outcome=%s status=%s text=%r", name, outcome.value, resp.status, resp.text)
+
+        if outcome is Outcome.CREATED:
+            slot.empty()
+            title.title("Account created", anchor=False)
+            st.success(f"Account {name} created. Start the game with the Tofu WoW launcher and log in.")
+            if cfg.realmlist:
+                st.write("The launcher sets the server address for you. If you ever need it, Data/enUS/realmlist.wtf holds this one line:")
+                st.code(f"set realmlist {cfg.realmlist}", language=None)
+        elif outcome is Outcome.TAKEN:
+            st.error("That account name is already taken.")
+        elif outcome is Outcome.AUTH_FAIL:
+            st.error("The signup service is misconfigured. Ask Chris.")
+        else:
+            st.error("Something went wrong. Ask Chris.")
+
+        if cfg.debug:
+            st.code(f"HTTP {resp.status} fault={resp.is_fault}\n{resp.text}\n\n{resp.raw}", language=None)

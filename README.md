@@ -14,4 +14,6 @@ Enable SOAP in `worldserver.conf` and give the page its own SOAP login. Copy `.e
 
 Requires Python 3.14 and uv.
 
+The look is set by the `[theme]` section of `.streamlit/config.toml` and by `tofu_signup/style.py`. The fonts in `static/` are Cinzel and Alegreya Sans, under the SIL Open Font License.
+
 MIT License. Part of [Tofu Worldview](https://github.com/Tofu-Worldview-AzerothCore).

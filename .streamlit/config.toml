@@ -2,6 +2,39 @@
 [server]
 address = "127.0.0.1"
 port = 8501
+# Serves static/ (backdrop and fonts) at app/static/.
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
+
+# One dark look for every visitor. Backdrop, frame, and button: tofu_signup/style.py.
+[theme]
+base = "dark"
+primaryColor = "#7CC8F0"
+backgroundColor = "#071224"
+secondaryBackgroundColor = "#050D1B"
+textColor = "#E3EEF8"
+borderColor = "#35587C"
+baseRadius = "3px"
+baseFontSize = 17
+font = "Alegreya Sans, sans-serif"
+headingFont = "Cinzel, serif"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Alegreya Sans"
+url = "app/static/alegreya-sans-latin-400-normal.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "Alegreya Sans"
+url = "app/static/alegreya-sans-latin-700-normal.woff2"
+weight = 700
+[[theme.fontFaces]]
+family = "Cinzel"
+url = "app/static/cinzel-latin-600-normal.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "Cinzel"
+url = "app/static/cinzel-latin-700-normal.woff2"
+weight = 700
