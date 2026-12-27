@@ -11,8 +11,6 @@ from tofu_signup.config import load_config
 from tofu_signup.soap import Outcome, classify, execute
 from tofu_signup.validation import ACCOUNT_RULE, PASSWORD_RULE, validate_account, validate_password
 
-REALMLIST = "set realmlist tofutemple.zapto.org"
-
 
 @st.cache_resource
 def get_config():
@@ -72,8 +70,10 @@ if submitted:
     log.info("name=%s outcome=%s status=%s text=%r", name, outcome.value, resp.status, resp.text)
 
     if outcome is Outcome.CREATED:
-        st.success(f"Account {name} created. In your WoW folder, set Data/enUS/realmlist.wtf to:")
-        st.code(REALMLIST, language=None)
+        st.success(f"Account {name} created. Start the game with the Tofu WoW launcher and log in.")
+        if cfg.realmlist:
+            st.write("The launcher sets the server address for you. If you ever need it, Data/enUS/realmlist.wtf holds this one line:")
+            st.code(f"set realmlist {cfg.realmlist}", language=None)
     elif outcome is Outcome.TAKEN:
         st.error("That account name is already taken.")
     elif outcome is Outcome.AUTH_FAIL:

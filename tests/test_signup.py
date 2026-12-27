@@ -50,6 +50,12 @@ class PageTest(unittest.TestCase):
         sent = self.submit(page, "bob401", "longenough", return_value=CREATED)
         self.assertEqual(sent.call_args.args[3], "account create BOB401 longenough")
         self.assertIn("BOB401", page.success[0].value)
+        self.assertEqual(len(page.code), 0)
+
+    def test_shows_the_realmlist_when_set(self):
+        page = self.open(KEY, TOFU_REALMLIST="play.example.org")
+        self.submit(page, "bob", "longenough", return_value=CREATED)
+        self.assertEqual(page.code[0].value, "set realmlist play.example.org")
 
     def test_server_down(self):
         page = self.open(KEY)

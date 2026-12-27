@@ -20,6 +20,7 @@ class Config:
     soap_url: str
     soap_user: str
     soap_pass: str
+    realmlist: str
     debug: bool
 
 
@@ -44,5 +45,6 @@ def load_config() -> Config:
         soap_url=_get("TOFU_SOAP_URL", "http://127.0.0.1:7878/"),
         soap_user=_get("TOFU_SOAP_USER"),
         soap_pass=_get("TOFU_SOAP_PASS"),
+        realmlist=_get("TOFU_REALMLIST", ""),
         debug=_get("TOFU_DEBUG", "0") == "1",
     )
